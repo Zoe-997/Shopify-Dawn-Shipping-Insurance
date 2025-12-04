@@ -1449,6 +1449,15 @@
         "id": "cart_color_scheme",
         "label": "t:sections.all.colors.label",
         "default": "scheme-1"
+      },
+      {
+        "type": "header",
+        "content": "Insurance"
+      },
+      {
+        "type": "product",
+        "id": "insurance_product",
+        "label": "Insurance Product"
       }
     ]
   }

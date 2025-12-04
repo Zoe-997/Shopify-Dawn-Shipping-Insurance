@@ -17,6 +17,30 @@
   }
 </style>
 
+{% comment %} Logic kiểm tra Giỏ hàng cho sản phẩm bảo hiểm {% endcomment %}
+{%- liquid
+  assign insurance_product = settings.insurance_product
+  assign has_insurance = false
+
+  assign has_only_insurance = true
+  assign is_invalid_cart = false
+
+  if insurance_product != blank
+    assign insurance_variant_id = insurance_product.variants.first.id
+    for item in cart.items
+      if item.variant_id == insurance_variant_id
+        assign has_insurance = true
+      else
+        assign has_only_insurance = false
+      endif
+    endfor
+
+    if has_insurance and has_only_insurance
+      assign is_invalid_cart = true
+    endif
+  endif
+%}
+
 <cart-drawer class="drawer{% if cart == empty %} is-empty{% endif %}">
   <div id="CartDrawer" class="cart-drawer">
     <div id="CartDrawer-Overlay" class="cart-drawer__overlay"></div>
@@ -258,7 +282,10 @@
                             {%- endif -%}
 
                             {%- if item.variant.available and item.unit_price_measurement -%}
-                              {% render 'unit-price', price: item.unit_price, measurement: item.unit_price_measurement %}
+                              {% render 'unit-price',
+                                price: item.unit_price,
+                                measurement: item.unit_price_measurement
+                              %}
                             {%- endif -%}
                           </div>
                         </td>
@@ -560,16 +587,19 @@
         </div>
 
         <!-- CTAs -->
-
+        {% if is_invalid_cart %}
+          <div class="cart-error-message">🚫 Lỗi Giỏ hàng: Gói bảo hiểm không thể mua riêng.</div>
+        {% endif %}
         <div class="cart__ctas" {{ block.shopify_attributes }}>
           <button
-            type="submit"
-            id="CartDrawer-Checkout"
             class="cart__checkout-button button"
-            name="checkout"
-            form="CartDrawer-Form"
-            {% if cart == empty %}
+            {% if cart == empty or is_invalid_cart %}
               disabled
+            {%- else -%}
+              type="submit"
+              id="CartDrawer-Checkout"
+              name="checkout"
+              form="CartDrawer-Form"
             {% endif %}
           >
             {{ 'sections.cart.checkout' | t }}
